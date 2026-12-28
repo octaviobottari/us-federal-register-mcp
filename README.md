@@ -1,6 +1,6 @@
 ﻿# US Federal Register Regulatory Intelligence & Diff Monitor MCP Server
 
-[![AgentGrid US Federal Register MCP connector](https://glama.ai/mcp/connectors/actor.apify.agentgrid--us-federal-register-mcp/us-federal-register-regulatory-diff-and-monitor-mcp/badges/score.svg)](https://glama.ai/mcp/connectors/actor.apify.agentgrid--us-federal-register-mcp/us-federal-register-regulatory-diff-and-monitor-mcp)
+[![AgentGrid US Federal Register MCP connector](https://glama.ai/mcp/connectors/io.github.octaviobottari/us-federal-register-mcp/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.octaviobottari/us-federal-register-mcp)
 
 Hosted, zero-browser, read-only **Model Context Protocol (MCP)** server powered by the official **US Federal Register v1 API** (`federalregister.gov/api/v1`) for tracking rules, proposed rules, CFR references, open public comment deadlines, and zero-duplicate incremental diffs.
 
