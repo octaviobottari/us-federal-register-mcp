@@ -3,9 +3,9 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## Setup Guide (1 Minute)\n1. Create a **Header Auth** credential named `Apify Bearer Auth` (`Authorization: Bearer YOUR_APIFY_TOKEN`).\n2. Replace `agentgrid` in **Call Federal Register MCP**.\n3. Optionally set `agencySlug` (e.g. `securities-and-exchange-commission` or `federal-communications-commission`) in **Configure Agency Filter**.\n4. Connect Slack to receive upcoming comment deadlines.",
-        "height": 230,
-        "width": 390
+        "content": "## Setup Guide (2 Minutes)\n1. **Create Apify credential:** Add a **Header Auth** credential in n8n named `Apify Bearer Auth` with header name `Authorization` and value `Bearer YOUR_APIFY_TOKEN` from your Apify Console.\n2. **Keep the hosted endpoint:** Leave the preconfigured URL in **Call Federal Register MCP** pointing at the live hosted MCP server over Streamable HTTP.\n3. **Filter by agency (optional):** Open **Configure Agency Filter** and set `agencySlug` (for example `securities-and-exchange-commission` or `federal-communications-commission`) to focus on the regulators you track.\n4. **Connect Slack or Notion:** Authenticate your Slack credential to receive daily deadline digests, or swap the final node for Notion, email, or a legal team webhook.\n5. **Run a manual test:** Execute once manually to verify returned CFR citations and deadline dates before turning on the schedule.",
+        "height": 310,
+        "width": 380
       },
       "name": "Sticky Note - Setup",
       "type": "n8n-nodes-base.stickyNote",
@@ -17,9 +17,9 @@
     },
     {
       "parameters": {
-        "content": "## US Regulatory Deadline Radar\nQueries the official **US Federal Register v1 API** daily for open public comment deadlines sorted by urgency and sends a compact digest to Slack.\n\n**Cost:** ~$0.004 per run ($4 / 1,000).",
-        "height": 180,
-        "width": 360
+        "content": "## US Regulatory Comment Deadline Radar\nQueries the official **US Federal Register v1 API** on a daily schedule to surface proposed rules and notices with open public comment deadlines, ordered by urgency for legal, fintech, and compliance teams.\n\n### What This Workflow Returns\n- Compact summaries including agency name, document type, affected CFR references, comment closing date, effective date, and official FederalRegister.gov link.\n- Uses an IF node to post alerts only when matching upcoming deadlines exist, reducing noise across large teams.\n- Avoids context bloat so downstream AI agents can score business impact cheaply.\n\n### Customization & Cost\nAdd a Notion or AI Agent node before Slack to classify impact against your internal compliance policies. Upstream errors cost $0; runs cost approximately $0.004 per execution.",
+        "height": 340,
+        "width": 420
       },
       "name": "Sticky Note - Logic",
       "type": "n8n-nodes-base.stickyNote",
