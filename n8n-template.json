@@ -1,4 +1,4 @@
-﻿{
+{
   "name": "Daily US Federal Register Comment Deadline Tracker (MCP -> Slack)",
   "nodes": [
     {
@@ -10,7 +10,10 @@
       "name": "Sticky Note - Setup",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [160, 30]
+      "position": [
+        160,
+        30
+      ]
     },
     {
       "parameters": {
@@ -21,29 +24,62 @@
       "name": "Sticky Note - Logic",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [590, 30]
+      "position": [
+        590,
+        30
+      ]
     },
     {
-      "parameters": { "rule": { "interval": [{ "field": "hours", "hoursInterval": 24 }] } },
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 24
+            }
+          ]
+        }
+      },
       "name": "Daily Schedule",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
-      "position": [180, 320]
+      "position": [
+        180,
+        320
+      ]
     },
     {
       "parameters": {
         "assignments": {
           "assignments": [
-            { "id": "ag-1", "name": "agencySlug", "value": "", "type": "string" },
-            { "id": "term-1", "name": "term", "value": "", "type": "string" },
-            { "id": "lim-1", "name": "limit", "value": 10, "type": "number" }
+            {
+              "id": "ag-1",
+              "name": "agencySlug",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "term-1",
+              "name": "term",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "lim-1",
+              "name": "limit",
+              "value": 10,
+              "type": "number"
+            }
           ]
         }
       },
       "name": "Configure Agency Filter",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
-      "position": [380, 320]
+      "position": [
+        380,
+        320
+      ]
     },
     {
       "parameters": {
@@ -54,8 +90,14 @@
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
-            { "name": "Content-Type", "value": "application/json" },
-            { "name": "Accept", "value": "application/json, text/event-stream" }
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json, text/event-stream"
+            }
           ]
         },
         "sendBody": true,
@@ -65,7 +107,10 @@
       "name": "Call Federal Register MCP",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [600, 320]
+      "position": [
+        600,
+        320
+      ]
     },
     {
       "parameters": {
@@ -74,18 +119,30 @@
       "name": "Format Deadlines",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [820, 320]
+      "position": [
+        820,
+        320
+      ]
     },
     {
       "parameters": {
         "conditions": {
-          "number": [{ "value1": "={{ $json.count }}", "operation": "larger", "value2": 0 }]
+          "number": [
+            {
+              "value1": "={{ $json.count }}",
+              "operation": "larger",
+              "value2": 0
+            }
+          ]
         }
       },
       "name": "Open Deadlines Found?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
-      "position": [1040, 320]
+      "position": [
+        1040,
+        320
+      ]
     },
     {
       "parameters": {
@@ -95,15 +152,71 @@
       "name": "Post to Slack",
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.2,
-      "position": [1280, 240]
+      "position": [
+        1280,
+        240
+      ]
     }
   ],
   "connections": {
-    "Daily Schedule": { "main": [[{ "node": "Configure Agency Filter", "type": "main", "index": 0 }]] },
-    "Configure Agency Filter": { "main": [[{ "node": "Call Federal Register MCP", "type": "main", "index": 0 }]] },
-    "Call Federal Register MCP": { "main": [[{ "node": "Format Deadlines", "type": "main", "index": 0 }]] },
-    "Format Deadlines": { "main": [[{ "node": "Open Deadlines Found?", "type": "main", "index": 0 }]] },
-    "Open Deadlines Found?": { "main": [[{ "node": "Post to Slack", "type": "main", "index": 0 }], []] }
+    "Daily Schedule": {
+      "main": [
+        [
+          {
+            "node": "Configure Agency Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configure Agency Filter": {
+      "main": [
+        [
+          {
+            "node": "Call Federal Register MCP",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call Federal Register MCP": {
+      "main": [
+        [
+          {
+            "node": "Format Deadlines",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Deadlines": {
+      "main": [
+        [
+          {
+            "node": "Open Deadlines Found?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Open Deadlines Found?": {
+      "main": [
+        [
+          {
+            "node": "Post to Slack",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
   },
-  "settings": { "executionOrder": "v1" }
+  "settings": {
+    "executionOrder": "v1"
+  }
 }
