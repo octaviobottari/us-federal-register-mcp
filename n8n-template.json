@@ -1,0 +1,109 @@
+﻿{
+  "name": "Daily US Federal Register Comment Deadline Tracker (MCP -> Slack)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Setup Guide (1 Minute)\n1. Create a **Header Auth** credential named `Apify Bearer Auth` (`Authorization: Bearer YOUR_APIFY_TOKEN`).\n2. Replace `agentgrid` in **Call Federal Register MCP**.\n3. Optionally set `agencySlug` (e.g. `securities-and-exchange-commission` or `federal-communications-commission`) in **Configure Agency Filter**.\n4. Connect Slack to receive upcoming comment deadlines.",
+        "height": 230,
+        "width": 390
+      },
+      "name": "Sticky Note - Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [160, 30]
+    },
+    {
+      "parameters": {
+        "content": "## US Regulatory Deadline Radar\nQueries the official **US Federal Register v1 API** daily for open public comment deadlines sorted by urgency and sends a compact digest to Slack.\n\n**Cost:** ~$0.004 per run ($4 / 1,000).",
+        "height": 180,
+        "width": 360
+      },
+      "name": "Sticky Note - Logic",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [590, 30]
+    },
+    {
+      "parameters": { "rule": { "interval": [{ "field": "hours", "hoursInterval": 24 }] } },
+      "name": "Daily Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [180, 320]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            { "id": "ag-1", "name": "agencySlug", "value": "", "type": "string" },
+            { "id": "term-1", "name": "term", "value": "", "type": "string" },
+            { "id": "lim-1", "name": "limit", "value": 10, "type": "number" }
+          ]
+        }
+      },
+      "name": "Configure Agency Filter",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [380, 320]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://agentgrid--us-federal-register-mcp.apify.actor/mcp",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Content-Type", "value": "application/json" },
+            { "name": "Accept", "value": "application/json, text/event-stream" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'get_comment_deadlines', arguments: { agencySlug: $json.agencySlug || undefined, term: $json.term || undefined, limit: $json.limit } } }) }}"
+      },
+      "name": "Call Federal Register MCP",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [600, 320]
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json;\nconst text = raw?.result?.content?.[0]?.text;\nif (!text) return [{ json: { count: 0, summary: 'No response' } }];\nconst parsed = JSON.parse(text);\nconst lines = (parsed.deadlines || []).slice(0, 8).map(d => `• <${d.htmlUrl}|${d.documentNumber}> ${d.title.slice(0, 90)} — Closes ${d.commentsCloseOn} (${d.daysUntilCommentClose}d)`);\nreturn [{ json: { count: parsed.count || 0, summary: lines.join('\\n') } }];"
+      },
+      "name": "Format Deadlines",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [820, 320]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "number": [{ "value1": "={{ $json.count }}", "operation": "larger", "value2": 0 }]
+        }
+      },
+      "name": "Open Deadlines Found?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1040, 320]
+    },
+    {
+      "parameters": {
+        "channel": "#regulatory-watch",
+        "text": "=*{{ $json.count }} Open US Federal Register Comment Deadline(s):*\n{{ $json.summary }}"
+      },
+      "name": "Post to Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [1280, 240]
+    }
+  ],
+  "connections": {
+    "Daily Schedule": { "main": [[{ "node": "Configure Agency Filter", "type": "main", "index": 0 }]] },
+    "Configure Agency Filter": { "main": [[{ "node": "Call Federal Register MCP", "type": "main", "index": 0 }]] },
+    "Call Federal Register MCP": { "main": [[{ "node": "Format Deadlines", "type": "main", "index": 0 }]] },
+    "Format Deadlines": { "main": [[{ "node": "Open Deadlines Found?", "type": "main", "index": 0 }]] },
+    "Open Deadlines Found?": { "main": [[{ "node": "Post to Slack", "type": "main", "index": 0 }], []] }
+  },
+  "settings": { "executionOrder": "v1" }
+}

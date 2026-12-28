@@ -1,0 +1,20 @@
+﻿name: us-federal-register-mcp
+description: Hosted read-only MCP server for the official US Federal Register v1 API, open public comment deadlines, incremental diffs, and CFR impact briefs.
+startCommand:
+  type: http
+  configSchema:
+    type: object
+    required:
+      - apifyUsername
+      - apifyToken
+    properties:
+      apifyUsername:
+        type: string
+        description: Apify Store username hosting the Actor.
+        default: "agentgrid"
+      apifyToken:
+        type: string
+        description: Your personal Apify API token for authentication.
+  url: "https://{apifyUsername}--us-federal-register-mcp.apify.actor/mcp"
+  headers:
+    Authorization: "Bearer {apifyToken}"
